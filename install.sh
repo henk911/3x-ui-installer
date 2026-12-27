@@ -40,8 +40,14 @@ if [[ -n "$DOMAIN" ]]; then
   read -rp "Email для Let's Encrypt (необязательно): " ACME_EMAIL
   printf 'Для %s нужен открытый TCP 80. При подтверждении вы принимаете условия Let’s Encrypt (https://letsencrypt.org/repository/).\n' "$DOMAIN"
 fi
-read -rp 'Обновить пакеты Ubuntu, включая SSH, и установить 3x-ui? Введите y для установки [y/N] ' CONFIRM
-[[ "$CONFIRM" =~ ^[yY]$ ]] || { echo 'Установка отменена.'; exit 0; }
+while true; do
+  read -rp 'Обновить пакеты Ubuntu, включая SSH, и установить 3x-ui? [y/yes/да или N] ' CONFIRM || { echo 'Ввод прерван.'; exit 1; }
+  case "$CONFIRM" in
+    [yY]|[yY][eE][sS]|д|Д|да|Да|ДА|дА) break ;;
+    ''|[nN]|[nN][oO]|н|Н|нет|Нет|НЕТ) echo 'Установка отменена.'; exit 0 ;;
+    *) echo 'Введите y, yes или да для установки. Для отмены нажмите Enter.' ;;
+  esac
+done
 
 HERE=$(mktemp -d)
 trap 'rm -rf -- "$HERE"' EXIT
