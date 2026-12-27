@@ -7,7 +7,7 @@
 Если curl отсутствует, выполните `apt-get update && apt-get install -y curl ca-certificates`. Для установки проверенной по синтаксису версии выполните
 
 ```bash
-(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://raw.githubusercontent.com/henk911/3x-ui-installer/f161ddbe87b71143c93cff325edb425dd323144b/install.sh -o "$f" && bash "$f")
+(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://raw.githubusercontent.com/henk911/3x-ui-installer/6dce7b33fdebefd00feeaa327c405e932aa8ae89/install.sh -o "$f" && bash "$f")
 ```
 
 Команда загружает установщик из конкретного коммита и удаляет временный файл при выходе. После подтверждения скрипт скачивает configure.py и проверяет его SHA-256. Установка обновляет пакеты Ubuntu через full-upgrade и запускает официальный install.sh из MHSanaei/3x-ui с тегом v3.13.0. Проверьте код перед запуском с правами root. Полная установка на VPS пока не тестировалась.
@@ -18,7 +18,7 @@
 2. Адрес VPS для профилей. Enter определяет IPv4 через api.ipify.org. Для проверки DNS установщик обращается к этому сервису и при явном вводе адреса.
 3. Целевой сайт REALITY с TLS 1.3. Enter оставляет www.microsoft.com.
 4. Собственный домен для дополнительного профиля XHTTP с TLS. Enter пропускает этот профиль. Для выпуска сертификата укажите домен без https://, направьте A на IPv4 VPS, проверьте AAAA и откройте входящий TCP 80 у провайдера. Этот порт должен оставаться доступным и свободным для продления Certbot. Email вводится по желанию.
-5. Введите y для установки. Enter отменяет её.
+5. Введите y, yes или да для установки. Enter отменяет её. При опечатке вопрос повторится.
 
 ## Результат
 
