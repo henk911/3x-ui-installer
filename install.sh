@@ -54,10 +54,29 @@ trap 'rm -rf -- "$HERE"' EXIT
 curl -fsSL --retry 3 'https://raw.githubusercontent.com/henk911/3x-ui-installer/36a68fc300f6c107fe471edaa80970f9ade40e71/configure.py' -o "$HERE/configure.py"
 echo "d8c9cea1abdbe033e95cb9a27a68745c74ba14b6fc2d09ad1ddbde8e4209eaca  $HERE/configure.py" | sha256sum -c -
 export DEBIAN_FRONTEND=noninteractive
-apt-get update
-apt-get -y upgrade
-apt-get -y full-upgrade
-apt-get install -y --no-install-recommends curl ca-certificates python3 openssl iproute2 iptables ufw unattended-upgrades
+run_apt() {
+  local log="$HERE/apt.log" deadline=$((SECONDS + 600)) status
+  while true; do
+    if apt-get "$@" 2>&1 | tee "$log"; then
+      return 0
+    else
+      status=$?
+    fi
+    if ! grep -Eq '^E: (Could not get lock |Unable to acquire the dpkg frontend lock|Unable to lock directory )' "$log"; then
+      return "$status"
+    fi
+    if (( SECONDS >= deadline )); then
+      echo 'APT занят более 10 минут. Проверьте процессы apt и dpkg. Файлы блокировки не удаляйте.' >&2
+      return "$status"
+    fi
+    echo 'APT занят другим процессом. Повтор через 10 секунд…' >&2
+    sleep 10
+  done
+}
+run_apt update
+run_apt -y upgrade
+run_apt -y full-upgrade
+run_apt install -y --no-install-recommends curl ca-certificates python3 openssl iproute2 iptables ufw unattended-upgrades
 # Detect public IPv4 when needed; never guess a private/local address.
 PUBLIC_IP=''
 if [[ -z "$SERVER" || -n "$DOMAIN" ]]; then
@@ -85,7 +104,7 @@ if ss -ltnH 'sport = :443' | grep -q .; then echo 'TCP 443 busy; aborting' >&2; 
 # Issue or reuse a trusted certificate before installing the panel.
 # HTTP-01 standalone uses TCP 80, left reachable for future renewals.
 if [[ -n "$DOMAIN" ]]; then
-  apt-get install -y --no-install-recommends certbot dnsutils
+  run_apt install -y --no-install-recommends certbot dnsutils
   echo "Checking DNS for $DOMAIN ..."
   if ! python3 - "$DOMAIN" "$PUBLIC_IP" <<'PYDNS'
 import ipaddress, json, subprocess, sys
